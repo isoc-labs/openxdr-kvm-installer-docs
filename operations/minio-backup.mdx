@@ -17,33 +17,17 @@ Check the following on the KVM host.
 
 DP and the laptop must be able to reach TCP 9000 on the host. Restrict access to the internal management network, and ensure ports 9000/9001 are free. Allow at least 10 GiB of free space; dedicated storage sized for the backup workload is recommended.
 
-### Prepare the MinIO binaries
-
-Run these commands in order on the Ubuntu x86-64 KVM host to download MinIO and mc and verify their integrity.
-
-```bash
-sudo -i
-install -d -m 0700 /root/xdr-installer/minio-artifacts
-cd /root/xdr-installer/minio-artifacts
-curl -fL https://github.com/minio/minio/releases/download/RELEASE.2025-09-07T16-13-09Z/minio.linux-amd64.RELEASE.2025-09-07T16-13-09Z -o minio
-curl -fL https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-amd64.RELEASE.2025-08-13T08-35-41Z -o mc
-printf '%s  minio\n%s  mc\n' \
-  7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f \
-  01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891 > SHA256SUMS
-sha256sum -c SHA256SUMS
-chmod 700 minio mc
-```
-
-Confirm both checksum results are OK. For an offline server, prepare the files on an internet-connected machine and copy them to the same directory.
+The installer downloads all required MinIO files automatically. The KVM host must have internet access to GitHub.
 
 ## 2. Install MinIO with DP Installer
 
 Download and run DP Installer on the KVM host.
 
 ```bash
+sudo -i
 cd /root
-curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
-printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/c1844fee1ad5752e097dd7ef769632c885c4b18d/DP-Installer.sh
+printf '%s  %s\n' 307c3f8342233db6b676c70bfbca4a17868dae01e237892dce8809e7b51ab5ae DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
 ```
 
 1. Set DRY_RUN to 0 in Configuration.
@@ -56,10 +40,9 @@ printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc230292
 | S3 bind address | KVM host management IP |
 | Bucket | stellar-backup |
 | Region | us-east-1 |
-| Artifacts | /root/xdr-installer/minio-artifacts |
 
 5. Select Yes at the HTTP confirmation.
-6. Installation is complete when MinIO ready appears. The service, bucket and credentials are created automatically.
+6. The installer automatically downloads and verifies MinIO and mc, installs the service and creates the bucket and credentials. Installation is complete when **MinIO ready** appears.
 
 ## 3. Register backup storage in DP
 

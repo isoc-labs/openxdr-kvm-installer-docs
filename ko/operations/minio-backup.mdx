@@ -17,33 +17,17 @@ KVM 호스트에서 다음 사항을 확인합니다.
 
 DP와 노트북에서 호스트의 TCP 9000에 접근할 수 있어야 합니다. 사내 관리망에서만 접근을 허용하고 TCP 9000/9001이 사용 중이지 않은지 확인합니다. 백업 경로에는 최소 10 GiB 여유가 필요하며, 백업 용량에 맞는 전용 저장 공간을 권장합니다.
 
-### MinIO 설치 파일 준비
-
-Ubuntu x86-64 KVM 호스트에서 아래 명령을 순서대로 실행합니다. MinIO와 mc를 다운로드하고 무결성을 확인합니다.
-
-```bash
-sudo -i
-install -d -m 0700 /root/xdr-installer/minio-artifacts
-cd /root/xdr-installer/minio-artifacts
-curl -fL https://github.com/minio/minio/releases/download/RELEASE.2025-09-07T16-13-09Z/minio.linux-amd64.RELEASE.2025-09-07T16-13-09Z -o minio
-curl -fL https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-amd64.RELEASE.2025-08-13T08-35-41Z -o mc
-printf '%s  minio\n%s  mc\n' \
-  7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f \
-  01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891 > SHA256SUMS
-sha256sum -c SHA256SUMS
-chmod 700 minio mc
-```
-
-두 파일 모두 OK가 표시되는지 확인합니다. 인터넷 연결이 없는 서버는 인터넷 연결이 가능한 장비에서 파일을 준비해 위 경로로 복사합니다.
+MinIO 설치에 필요한 파일은 스크립트가 자동 다운로드합니다. KVM 호스트에서 GitHub에 인터넷 연결이 가능해야 합니다.
 
 ## 2. DP Installer에서 MinIO 설치
 
 KVM 호스트에서 DP Installer를 다운로드하고 실행합니다.
 
 ```bash
+sudo -i
 cd /root
-curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
-printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/c1844fee1ad5752e097dd7ef769632c885c4b18d/DP-Installer.sh
+printf '%s  %s\n' 307c3f8342233db6b676c70bfbca4a17868dae01e237892dce8809e7b51ab5ae DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
 ```
 
 1. Configuration 메뉴에서 DRY_RUN을 0으로 설정합니다.
@@ -56,10 +40,9 @@ printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc230292
 | S3 bind address | KVM 호스트 Management IP |
 | Bucket | stellar-backup |
 | Region | us-east-1 |
-| Artifacts | /root/xdr-installer/minio-artifacts |
 
 5. HTTP 확인 화면에서 Yes를 선택합니다.
-6. MinIO ready 메시지가 표시되면 설치가 완료된 것입니다. 서비스, Bucket 및 인증 키는 자동 생성됩니다.
+6. 설치기가 MinIO와 mc 다운로드, SHA-256 검증, 서비스 설치, Bucket 및 인증 키 생성을 자동으로 수행합니다. **MinIO ready** 메시지가 표시되면 완료입니다.
 
 ## 3. DP 백업 스토리지 등록
 
