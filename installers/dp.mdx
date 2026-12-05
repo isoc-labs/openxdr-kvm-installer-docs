@@ -105,6 +105,10 @@ sudo -i
 curl -O https://raw.githubusercontent.com/isoc-labs/OpenXDR-KVM-Installer/main/DP-Installer.sh
 ```
 
+<Note>
+MinIO STEP 14 is a candidate feature not yet merged into the main download. Use the [commit-pinned candidate in the MinIO guide](/operations/minio-backup) for testing.
+</Note>
+
 3. Make it executable.
 
 ```bash
@@ -383,7 +387,7 @@ From the main menu:
 | 11 | Deploy DA-master VM |
 | 12 | SR-IOV / CPU Affinity / PCI Passthrough |
 | 13 | Install DP Appliance CLI package |
-| 14 | Configure NFS backup server (DP configuration backup only) |
+| 14 | Configure MinIO S3 Backup Storage |
 
 Execution flow:
 
@@ -393,11 +397,11 @@ Execution flow:
 
 This minimizes risk by avoiding unnecessary changes to unrelated components.
 
-#### STEP 14 — NFS Backup Server
+#### STEP 14 — MinIO S3 Backup Storage
 
-The final DP Installer step configures an **NFS export for DP configuration backup**. It is not a Data Lake data backup mechanism.
+For fresh installations, STEP 14 provisions MinIO S3-compatible backup storage on the KVM host. It uses HTTP on TCP 9000, default bucket `stellar-backup` and storage path `/stellar-backup`. Register general_s3 Backup/Restore in the DP and verify a real backup separately.
 
-The default configuration includes a `/stellarcyber` export path and allowed-client values based on the internal DL address. Review these values in Configuration before applying them to the target environment.
+See the [MinIO installation, DP integration and laptop export guide](/operations/minio-backup) for the exact candidate script and detailed workflow. Existing networking and SR-IOV settings are unchanged. Older screenshots may show previous menu versions.
 
 #### Important Notes
 

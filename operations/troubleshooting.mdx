@@ -40,3 +40,7 @@ Review disks, physical volumes, volume groups and logical volumes before provisi
 ## Recovery principle
 
 Do not force state forward. Preserve logs, correct the failing prerequisite, and re-run the specific step.
+
+## MinIO S3 backup registration fails
+
+Check HTTP TCP 9000, host IP, bucket and credentials. Self-signed HTTPS can fail DP certificate verification; the current STEP 14 candidate is HTTP-only. See the [MinIO guide](/operations/minio-backup).

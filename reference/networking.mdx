@@ -47,3 +47,7 @@ Step 3 in the active installer families performs NIC naming / ifupdown conversio
 <Warning>
 Confirm console or out-of-band access before network conversion. A wrong NIC or address selection can remove remote connectivity.
 </Warning>
+
+## MinIO backup traffic
+
+The MinIO S3 API uses HTTP TCP 9000 rather than DP Web UI TCP 443. Select a private KVM host IP reachable from every required DP node and restrict access to an isolated trusted network. No SR-IOV or NAT redesign is needed. [Configuration guide](/operations/minio-backup).

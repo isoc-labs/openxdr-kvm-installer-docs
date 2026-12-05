@@ -48,3 +48,7 @@ A FAIL must be corrected before deployment.
     Re-check the configuration summary before confirming system-changing steps.
   </Step>
 </Steps>
+
+## STEP 14 MinIO validation
+
+DRY_RUN does not install MinIO. After installation, read-only validation checks service readiness, storage permissions and recorded S3 CRUD completion. The HTTP warning is expected; this does not prove DP backup success. [Backup verification](/operations/minio-backup).

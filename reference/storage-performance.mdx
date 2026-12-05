@@ -31,3 +31,7 @@ Before enabling direct device assignment:
 - confirm the NIC is dedicated to the target VM role
 - verify the host will retain management connectivity
 - plan how the device is restored if rollback is required
+
+## MinIO backup capacity
+
+Prefer a dedicated empty filesystem mounted at `/stellar-backup`. The minimum 10 GiB free is an installation guard, not a backup sizing recommendation. Host-local backups are not independent disaster recovery copies; see [export to a laptop or separate storage](/operations/minio-backup).

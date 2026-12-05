@@ -1,0 +1,98 @@
+---
+title: "MinIO S3 backup setup and laptop export"
+description: "DP STEP 14 HTTP MinIO installation, general_s3 registration, validation and local backup export."
+---
+
+## Scope
+
+STEP 14 provisions fresh HTTP-only MinIO storage for DP. It does not migrate existing data or change SR-IOV or network topology.
+
+<Warning>
+This is a test candidate, not a merged main release. HTTP DP snapshot backup was verified on an earlier candidate; full qualification of the latest commit remains separate. HTTP does not encrypt transport. Use only an isolated trusted network.
+</Warning>
+
+| Item | Value |
+| --- | --- |
+| Endpoint | `http://HOST_IP:9000` |
+| Bucket / Name | `stellar-backup` (bucket can be customized) |
+| Storage Path | `/stellar-backup` |
+| Region | `us-east-1` |
+| Console | Disabled; TCP 9001 loopback configuration |
+| Service | `xdr-minio.service` |
+
+## 1. Prepare
+
+Select a private KVM host IPv4 reachable by all required DL nodes. Use a management IP when cross-host or laptop access is required; the default virbr0 IP may not be reachable from other hosts. TCP 9000/9001 must be free. Prepare at least 10 GiB free at the storage path; use a dedicated empty filesystem sized for the actual backup workload.
+
+Obtain trusted host-architecture binaries from official [MinIO Server releases](https://github.com/minio/minio/releases) and [mc releases](https://github.com/minio/mc/releases). The live HTTP installation used MinIO RELEASE.2025-09-07T16-13-09Z and mc RELEASE.2025-08-13T08-35-41Z. Review security suitability before operational use.
+
+Stage root-owned `minio`, `mc` and `SHA256SUMS` in `/root/xdr-installer/minio-artifacts`. Record one independently verified upstream SHA-256 digest per binary. Other users must not have write access.
+
+```bash
+cd /root/xdr-installer/minio-artifacts
+sha256sum -c SHA256SUMS
+```
+
+## 2. Run STEP 14
+
+Use this pinned candidate for testing, not the current main download.
+
+```bash
+sudo -i
+curl -fLo DP-Installer-minio.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
+printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227 DP-Installer-minio.sh | sha256sum -c - && bash DP-Installer-minio.sh
+```
+
+Expected SHA-256: `4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227`.
+
+Check DRY_RUN in Configuration and set it to 0 for actual installation. Select Menu 2 → STEP 14 (Configure MinIO S3 Backup Storage). Enter private host IP, bucket, region and artifact path. Review the HTTP warning and confirm. No other STEP needs to run.
+
+The installer creates the service, separate admin and DP accounts, private bucket, scoped policy and verifies LIST/PUT/GET/DELETE. Existing or partially installed instances are not overwritten.
+
+## 3. Register in DP and verify
+
+After installation, run the command shown in the completion dialog as root on the KVM host:
+
+```bash
+cat /etc/xdr-minio/connection.txt
+```
+
+In DP, open System → Data Management → Snapshot Storage Configuration → Add External Storage. Select Backup/Restore and general_s3, then enter Endpoint URL, Bucket, Access Token, Secret Token and Region from the file. See the [official DP 6.6.x configuration guide](https://docs.stellarcyber.ai/6.6.x/Configure/DP/Data-Mgmt/Storage-External-S3-General-Config.htm). Verify registration, a small actual snapshot backup and restore.
+
+```bash
+systemctl is-active xdr-minio.service
+systemctl is-enabled xdr-minio.service
+curl -fsS http://HOST_IP:9000/minio/health/ready
+```
+
+HTTP registration and snapshot creation were observed to succeed. Self-signed HTTPS failed DP certificate verification, so the current installer supports HTTP only.
+
+## 4. Download to a laptop (macOS / Linux / Windows)
+
+After backup completes, pause all repository writes and retention/deletion operations and copy the entire bucket into a new empty local directory. Do not copy isolated snapshot files.
+
+Install the appropriate client from [official MinIO Client releases](https://github.com/minio/mc/releases) and ensure trusted-network access to TCP 9000. Prefer a dedicated read-only account with ListBucket/GetObject. The generated DP account also permits writes and deletes; use it only for authorized testing and keep keys private.
+
+macOS/Linux terminal (replace placeholders):
+
+```bash
+mc alias set stellar http://HOST_IP:9000 ACCESS_KEY SECRET_KEY --path on
+mc ls stellar/stellar-backup
+mc mirror stellar/stellar-backup ~/Downloads/stellar-backup
+mc alias remove stellar
+```
+
+Windows PowerShell (mc.exe in the current directory):
+
+```powershell
+.\mc.exe alias set stellar http://HOST_IP:9000 ACCESS_KEY SECRET_KEY --path on
+.\mc.exe ls stellar/stellar-backup
+.\mc.exe mirror stellar/stellar-backup C:\Backup\stellar-backup
+.\mc.exe alias remove stellar
+```
+
+Replace IP, keys and any customized bucket. Keep credentials out of shell history and screenshots. A compatible S3 GUI client can use the same endpoint, region and path-style addressing. The MinIO web console is disabled.
+
+<Warning>
+Do not use `--remove` or copy MinIO's internal disk layout. Verify the copied objects and sizes and test restoration separately. A backup on the same KVM host is not an independent disaster recovery copy. Protect downloaded files with access controls and encrypted local storage.
+</Warning>

@@ -64,6 +64,7 @@
                 "pages": [
                   "operations/dry-run-validation",
                   "operations/reboot-resume",
+                  "operations/minio-backup",
                   "operations/troubleshooting",
                   "operations/appliance-cli"
                 ]
@@ -126,6 +127,7 @@
                 "pages": [
                   "ko/operations/dry-run-validation",
                   "ko/operations/reboot-resume",
+                  "ko/operations/minio-backup",
                   "ko/operations/troubleshooting",
                   "ko/operations/appliance-cli"
                 ]
