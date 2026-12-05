@@ -106,12 +106,9 @@ sudo -i
 2. 현재 디렉터리에 설치 스크립트를 다운로드합니다.
 
 ```bash
-curl -O https://raw.githubusercontent.com/isoc-labs/OpenXDR-KVM-Installer/main/DP-Installer.sh
+curl -O https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
 ```
 
-<Note>
-MinIO STEP 14는 아직 main 배포본에 반영되지 않은 검증 대상 기능입니다. 해당 기능을 테스트하려면 [MinIO 가이드의 고정 커밋 스크립트](/ko/operations/minio-backup)를 사용하세요.
-</Note>
 
 3. 실행 권한을 부여합니다.
 
@@ -407,9 +404,7 @@ STEP 01 → STEP 02 → STEP 03 → … → STEP 14
 
 #### STEP 14 — MinIO S3 백업 스토리지 구성
 
-신규 설치용 STEP 14는 KVM 호스트에 MinIO S3 호환 백업 스토리지를 구성합니다. HTTP TCP 9000, 기본 Bucket `stellar-backup`, Storage Path `/stellar-backup`을 사용합니다. DP의 Backup/Restore용 general_s3 등록 및 실제 백업 검증은 설치 후 별도로 수행합니다.
-
-[MinIO 설치·DP 연동·노트북 다운로드 가이드](/ko/operations/minio-backup)에서 최신 검증 대상 스크립트와 전체 절차를 확인하세요. 기존 네트워크와 SR-IOV 설정은 변경하지 않습니다. 아래 기존 화면 이미지는 이전 버전의 메뉴일 수 있습니다.
+STEP 14에서 MinIO를 설치하고 DP 백업 스토리지를 설정합니다. [MinIO 설치·DP 등록·노트북 다운로드](/ko/operations/minio-backup) 절차를 따라 진행합니다.
 
 #### 중요 참고 사항
 

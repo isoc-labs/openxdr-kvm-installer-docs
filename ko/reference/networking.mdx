@@ -50,4 +50,4 @@ Network 전환 전에 Console 또는 Out-of-Band Access를 확보하십시오. �
 
 ## MinIO 백업 통신
 
-DP Web UI TCP 443과 충돌하지 않도록 MinIO S3 API는 HTTP TCP 9000을 사용합니다. 모든 DP 노드가 도달 가능한 사설 KVM 호스트 IP를 선택하고 신뢰된 격리 네트워크에서만 허용하세요. SR-IOV 및 기존 NAT는 변경하지 않습니다. [설정 절차](/ko/operations/minio-backup).
+MinIO S3 API는 KVM 호스트 Management IP의 HTTP TCP 9000을 사용합니다. DP와 노트북에서 해당 포트에 접근할 수 있도록 설정하세요. [상세 절차](/ko/operations/minio-backup).

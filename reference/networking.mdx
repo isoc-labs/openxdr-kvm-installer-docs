@@ -50,4 +50,4 @@ Confirm console or out-of-band access before network conversion. A wrong NIC or 
 
 ## MinIO backup traffic
 
-The MinIO S3 API uses HTTP TCP 9000 rather than DP Web UI TCP 443. Select a private KVM host IP reachable from every required DP node and restrict access to an isolated trusted network. No SR-IOV or NAT redesign is needed. [Configuration guide](/operations/minio-backup).
+MinIO uses HTTP TCP 9000 on the KVM host management IP. Allow access from DP and the laptop. [Instructions](/operations/minio-backup).

@@ -102,12 +102,9 @@ sudo -i
 2. Download the installer into the current directory.
 
 ```bash
-curl -O https://raw.githubusercontent.com/isoc-labs/OpenXDR-KVM-Installer/main/DP-Installer.sh
+curl -O https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
 ```
 
-<Note>
-MinIO STEP 14 is a candidate feature not yet merged into the main download. Use the [commit-pinned candidate in the MinIO guide](/operations/minio-backup) for testing.
-</Note>
 
 3. Make it executable.
 
@@ -399,9 +396,7 @@ This minimizes risk by avoiding unnecessary changes to unrelated components.
 
 #### STEP 14 — MinIO S3 Backup Storage
 
-For fresh installations, STEP 14 provisions MinIO S3-compatible backup storage on the KVM host. It uses HTTP on TCP 9000, default bucket `stellar-backup` and storage path `/stellar-backup`. Register general_s3 Backup/Restore in the DP and verify a real backup separately.
-
-See the [MinIO installation, DP integration and laptop export guide](/operations/minio-backup) for the exact candidate script and detailed workflow. Existing networking and SR-IOV settings are unchanged. Older screenshots may show previous menu versions.
+Use STEP 14 to install MinIO and configure DP backup storage. Follow [MinIO installation, DP registration and laptop export](/operations/minio-backup).
 
 #### Important Notes
 

@@ -1,77 +1,103 @@
 ---
 title: "MinIO S3 백업 설치 및 노트북 다운로드"
-description: "DP STEP 14 HTTP MinIO 설치, general_s3 등록, 검증 및 로컬 백업 내보내기."
+description: "STEP 14로 MinIO를 설치하고 DP 백업을 설정한 뒤 노트북으로 내려받는 방법."
 ---
-
-## 적용 범위
-
-DP 신규 설치용 STEP 14의 HTTP 전용 MinIO 구성입니다. 기존 서비스·데이터 마이그레이션 또는 SR-IOV 변경은 수행하지 않습니다.
-
-<Warning>
-현재 검증 대상 커밋이며 main 릴리스에 병합되지 않았습니다. HTTP 방식은 실제 DP 백업에 성공했지만 최신 커밋의 전체 설치 및 릴리스 검증은 별도입니다. HTTP는 전송 암호화를 제공하지 않으므로 격리된 신뢰 네트워크에서만 사용하세요.
-</Warning>
-
-| 항목 | 값 |
-| --- | --- |
-| Endpoint | `http://HOST_IP:9000` |
-| Bucket / Name | `stellar-backup` (Bucket 사용자 지정 가능) |
-| Storage Path | `/stellar-backup` |
-| Region | `us-east-1` |
-| Console | 비활성화, TCP 9001 loopback 설정 |
-| Service | `xdr-minio.service` |
 
 ## 1. 설치 준비
 
-KVM 호스트의 사설 IPv4 주소에 모든 DL 노드가 접근할 수 있어야 합니다. 멀티 노드와 노트북 접근이 필요한 경우 관리 IP를 선택하세요. 기본 입력값은 virbr0 주소이며 다른 호스트에서는 접근할 수 없을 수 있습니다. TCP 9000/9001 충돌이 없어야 하며 저장 경로에는 최소 10 GiB 여유가 필요합니다. 실제 백업 용량에 맞는 별도 빈 파일시스템을 권장합니다.
+KVM 호스트에서 다음 사항을 확인합니다.
 
-공식 [MinIO Server 릴리즈](https://github.com/minio/minio/releases)와 [mc 릴리즈](https://github.com/minio/mc/releases)에서 호스트 아키텍처에 맞는 검증된 바이너리를 준비합니다. 실제 HTTP 설치 테스트에 사용된 버전은 MinIO RELEASE.2025-09-07T16-13-09Z 및 mc RELEASE.2025-08-13T08-35-41Z입니다. 운영 적용 전 보안 적합성을 확인하세요.
+| 항목 | 설정 |
+| --- | --- |
+| IP 주소 | KVM 호스트의 Management IP (사설 IPv4) |
+| S3 API | HTTP / TCP 9000 |
+| Bucket | stellar-backup |
+| Storage Path | /stellar-backup |
+| Region | us-east-1 |
 
-`/root/xdr-installer/minio-artifacts`에 root 소유의 `minio`, `mc`, `SHA256SUMS`를 준비합니다. SHA256SUMS에는 공식 출처에서 별도로 확인한 각 파일의 SHA-256을 한 줄씩 기록합니다. 다른 사용자의 쓰기 권한은 없어야 합니다.
+DP와 노트북에서 호스트의 TCP 9000에 접근할 수 있어야 합니다. 사내 관리망에서만 접근을 허용하고 TCP 9000/9001이 사용 중이지 않은지 확인합니다. 백업 경로에는 최소 10 GiB 여유가 필요하며, 백업 용량에 맞는 전용 저장 공간을 권장합니다.
 
-```bash
-cd /root/xdr-installer/minio-artifacts
-sha256sum -c SHA256SUMS
-```
+### MinIO 설치 파일 준비
 
-## 2. STEP 14 실행
-
-아래 고정 커밋을 테스트에 사용합니다. 현재 main 다운로드와 혼동하지 마세요.
+Ubuntu x86-64 KVM 호스트에서 아래 명령을 순서대로 실행합니다. MinIO와 mc를 다운로드하고 무결성을 확인합니다.
 
 ```bash
 sudo -i
-curl -fLo DP-Installer-minio.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
-printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227 DP-Installer-minio.sh | sha256sum -c - && bash DP-Installer-minio.sh
+install -d -m 0700 /root/xdr-installer/minio-artifacts
+cd /root/xdr-installer/minio-artifacts
+curl -fL https://github.com/minio/minio/releases/download/RELEASE.2025-09-07T16-13-09Z/minio.linux-amd64.RELEASE.2025-09-07T16-13-09Z -o minio
+curl -fL https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-amd64.RELEASE.2025-08-13T08-35-41Z -o mc
+printf '%s  minio\n%s  mc\n' \
+  7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f \
+  01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891 > SHA256SUMS
+sha256sum -c SHA256SUMS
+chmod 700 minio mc
 ```
 
-예상 SHA-256: `4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227`.
+두 파일 모두 OK가 표시되는지 확인합니다. 인터넷 연결이 없는 서버는 인터넷 연결이 가능한 장비에서 파일을 준비해 위 경로로 복사합니다.
 
-Configuration에서 DRY_RUN 설정을 확인하고 실제 설치 시 0으로 설정합니다. Menu 2 → STEP 14 (Configure MinIO S3 Backup Storage)를 선택합니다. 사설 호스트 IP, Bucket, Region, 바이너리 경로를 입력하고 HTTP 경고와 설치 내용을 확인합니다. 다른 STEP을 실행할 필요는 없습니다.
+## 2. DP Installer에서 MinIO 설치
 
-설치기는 서비스, 관리자와 DP 전용 계정, Bucket 및 제한된 S3 정책을 생성하고 LIST/PUT/GET/DELETE를 검증합니다. 기존 설치가 있거나 부분 실패한 경우 덮어쓰지 않습니다.
+KVM 호스트에서 DP Installer를 다운로드하고 실행합니다.
 
-## 3. DP 등록 및 확인
+```bash
+cd /root
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/f366eec58eb70401b9a94bb58d5915830dcdedb7/DP-Installer.sh
+printf '%s  %s\n' 4d05b74bf01c50e3caaba97f1f860561c72d709cdb333edf6630dddc23029227 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+```
 
-완료 화면에서 안내하는 다음 명령을 KVM 호스트의 root 계정에서 실행합니다.
+1. Configuration 메뉴에서 DRY_RUN을 0으로 설정합니다.
+2. **2) Select and run specific step only**를 선택합니다.
+3. **14) Configure MinIO S3 Backup Storage**를 선택합니다.
+4. 아래 입력값을 설정하고 설치 확인 화면에서 Yes를 선택합니다.
+
+| 화면 | 입력값 |
+| --- | --- |
+| S3 bind address | KVM 호스트 Management IP |
+| Bucket | stellar-backup |
+| Region | us-east-1 |
+| Artifacts | /root/xdr-installer/minio-artifacts |
+
+5. HTTP 확인 화면에서 Yes를 선택합니다.
+6. MinIO ready 메시지가 표시되면 설치가 완료된 것입니다. 서비스, Bucket 및 인증 키는 자동 생성됩니다.
+
+## 3. DP 백업 스토리지 등록
+
+KVM 호스트에서 다음 명령으로 DP 등록 정보를 확인합니다.
 
 ```bash
 cat /etc/xdr-minio/connection.txt
 ```
 
-DP의 System → Data Management → Snapshot Storage Configuration → Add External Storage에서 Mode Backup/Restore, Type general_s3를 선택한 다음 파일의 Endpoint URL, Bucket, Access Token, Secret Token, Region을 입력합니다. [공식 DP 6.6.x 설정 문서](https://docs.stellarcyber.ai/6.6.x/Configure/DP/Data-Mgmt/Storage-External-S3-General-Config.htm)를 참고하세요. 상태 정상 및 소규모 실제 Snapshot 백업과 복구를 확인합니다.
+DP Web UI에서 **System → Data Management → Snapshot Storage Configuration → Add External Storage**로 이동합니다.
+
+| DP 설정 항목 | 입력값 |
+| --- | --- |
+| Name | stellar-backup |
+| Mode | Backup/Restore |
+| Type | general_s3 |
+| Endpoint URL | http://HOST_IP:9000 |
+| Bucket | stellar-backup |
+| Access Token | connection.txt의 Access Token |
+| Secret Token | connection.txt의 Secret Token |
+| Region | us-east-1 |
+
+HOST_IP는 실제 KVM 호스트 IP로 변경합니다. Bucket 또는 Region을 변경한 경우 connection.txt의 값을 사용합니다. 저장 후 Status가 정상인지 확인하고 Snapshot 백업을 실행합니다.
+
+등록에 실패하면 다음 명령으로 MinIO 서비스와 접속 상태를 확인합니다.
 
 ```bash
-systemctl is-active xdr-minio.service
-systemctl is-enabled xdr-minio.service
-curl -fsS http://HOST_IP:9000/minio/health/ready
+systemctl status xdr-minio.service --no-pager
+curl -fsS -o /dev/null -w '%{http_code}\n' http://HOST_IP:9000/minio/health/ready
 ```
 
-HTTP는 정상 등록 및 Snapshot 성공이 확인되었습니다. Self-signed HTTPS에서는 DP 인증서 검증 오류가 발생하여 현재 설치기는 HTTP만 지원합니다.
+HTTP 200이 반환되면 서비스에 연결된 것입니다.
 
-## 4. 노트북 다운로드 (macOS / Linux / Windows)
+## 4. 노트북에 백업 다운로드
 
-백업 완료 후 Repository 쓰기·보존 정책 삭제 작업을 중지하고 전체 Bucket을 새 빈 로컬 폴더로 복사합니다. 일관된 Repository 사본을 위해 개별 Snapshot 파일만 복사하지 마세요.
+[MinIO Client(mc) 다운로드](https://github.com/minio/mc/releases)에서 노트북 OS에 맞는 파일을 설치합니다. 백업이 완료되고 추가 백업이나 삭제가 진행되지 않을 때 전체 Bucket을 새 폴더로 복사합니다.
 
-[MinIO Client 공식 릴리즈](https://github.com/minio/mc/releases)에서 노트북 OS/CPU에 맞는 바이너리를 설치하고 신뢰된 네트워크에서 TCP 9000에 접근합니다. 다운로드 전용 ListBucket/GetObject 계정을 권장합니다. 설치기가 생성하는 DP 계정은 쓰기·삭제 권한도 있으므로 승인된 테스트에만 사용하고 인증 키를 공유하지 마세요.
+아래 명령에서 HOST_IP, ACCESS_KEY, SECRET_KEY를 connection.txt에 표시된 값으로 변경하세요. 다운로드 전용 계정이 있으면 해당 계정을 사용합니다.
 
 macOS/Linux 터미널 (예시 값 교체):
 
@@ -91,8 +117,5 @@ Windows PowerShell (mc.exe가 현재 폴더에 있는 경우):
 .\mc.exe alias remove stellar
 ```
 
-실제 IP와 키, 사용자 지정 Bucket을 입력합니다. 키가 쉘 히스토리나 스크린샷에 노출되지 않도록 주의하세요. GUI가 필요하면 S3 호환 Client에서 동일 Endpoint, Region 및 path-style 주소를 사용하세요. MinIO 자체 Console은 비활성화되어 있습니다.
 
-<Warning>
-`--remove` 옵션이나 MinIO 내부 디스크 파일 직접 복사를 사용하지 마세요. 다운로드 사본의 객체와 크기를 확인하고 별도 복구 테스트를 수행하세요. 동일 KVM 호스트에만 존재하는 백업은 독립적인 재해복구 사본이 아닙니다. 다운로드 파일도 접근 통제 및 암호화된 저장소로 보호하세요.
-</Warning>
+다운로드한 폴더의 파일과 용량을 확인합니다. 복구에 필요한 전체 Bucket을 보관하고 인증 키와 백업 파일은 외부에 노출하지 마세요. MinIO Web Console은 사용하지 않으며 다운로드는 mc를 이용합니다.

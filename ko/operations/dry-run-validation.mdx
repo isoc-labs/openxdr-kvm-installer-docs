@@ -47,4 +47,4 @@ FAIL이 있으면 실제 배포를 진행하지 않습니다.
 
 ## STEP 14 MinIO 검증
 
-DRY_RUN은 MinIO를 설치하지 않습니다. 실제 설치 후 서비스 준비 상태, 저장소 권한 및 초기 S3 CRUD 완료 기록을 읽기 전용으로 검증합니다. HTTP 경고는 정상이며 DP 백업 자체의 성공을 의미하지 않습니다. [백업 검증](/ko/operations/minio-backup).
+MinIO를 설치할 때 DRY_RUN을 0으로 설정합니다. 설치 후 서비스 상태와 DP의 백업 결과를 확인합니다. [상세 절차](/ko/operations/minio-backup).

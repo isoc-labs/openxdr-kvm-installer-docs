@@ -34,4 +34,4 @@ Before enabling direct device assignment:
 
 ## MinIO backup capacity
 
-Prefer a dedicated empty filesystem mounted at `/stellar-backup`. The minimum 10 GiB free is an installation guard, not a backup sizing recommendation. Host-local backups are not independent disaster recovery copies; see [export to a laptop or separate storage](/operations/minio-backup).
+Allocate dedicated storage at /stellar-backup for the backup workload. Installation requires at least 10 GiB free. [Instructions](/operations/minio-backup).
