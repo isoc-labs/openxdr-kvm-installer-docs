@@ -26,8 +26,8 @@ Download and run DP Installer on the KVM host.
 ```bash
 sudo -i
 cd /root
-curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/a893566355b7c52b4e7562f5b2f3e375b303b20f/DP-Installer.sh
-printf '%s  %s\n' a3c39aacaf598d339ec0a8b37bc36b887960c10bb0d7216d461d2310d7494526 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/main/DP-Installer.sh
+bash DP-Installer.sh
 ```
 
 1. Set DRY_RUN to 0 in Configuration.
