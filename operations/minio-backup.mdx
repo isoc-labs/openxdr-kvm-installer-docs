@@ -26,8 +26,8 @@ Download and run DP Installer on the KVM host.
 ```bash
 sudo -i
 cd /root
-curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/c1844fee1ad5752e097dd7ef769632c885c4b18d/DP-Installer.sh
-printf '%s  %s\n' 307c3f8342233db6b676c70bfbca4a17868dae01e237892dce8809e7b51ab5ae DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/a893566355b7c52b4e7562f5b2f3e375b303b20f/DP-Installer.sh
+printf '%s  %s\n' a3c39aacaf598d339ec0a8b37bc36b887960c10bb0d7216d461d2310d7494526 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
 ```
 
 1. Set DRY_RUN to 0 in Configuration.
@@ -76,7 +76,21 @@ curl -fsS -o /dev/null -w '%{http_code}\n' http://HOST_IP:9000/minio/health/read
 
 HTTP 200 confirms service connectivity.
 
-## 4. Download backups to a laptop
+## 4. Update MinIO after changing the host management IP
+
+1. Configure the new management IP on the KVM host.
+2. Finish or stop backup and download jobs.
+3. Run **STEP 14 — Configure MinIO S3 Backup Storage** again.
+4. The installer detects the existing MinIO. Enter the new IP on the **Change MinIO IP** screen and confirm.
+5. When **MinIO IP updated** appears, check the updated endpoint:
+
+```bash
+cat /etc/xdr-minio/connection.txt
+```
+
+Update the Endpoint URL in DP backup storage and the laptop mc client. The bucket, credentials and backup data are preserved; no reinstall is needed.
+
+## 5. Download backups to a laptop
 
 Install the client for your laptop OS from [MinIO Client (mc) downloads](https://github.com/minio/mc/releases). After backup completes, with no additional backup or deletion running, copy the entire bucket into a new local directory.
 

@@ -26,8 +26,8 @@ KVM 호스트에서 DP Installer를 다운로드하고 실행합니다.
 ```bash
 sudo -i
 cd /root
-curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/c1844fee1ad5752e097dd7ef769632c885c4b18d/DP-Installer.sh
-printf '%s  %s\n' 307c3f8342233db6b676c70bfbca4a17868dae01e237892dce8809e7b51ab5ae DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
+curl -fLo DP-Installer.sh https://raw.githubusercontent.com/xdr-labs/OpenXDR-KVM-Installer/a893566355b7c52b4e7562f5b2f3e375b303b20f/DP-Installer.sh
+printf '%s  %s\n' a3c39aacaf598d339ec0a8b37bc36b887960c10bb0d7216d461d2310d7494526 DP-Installer.sh | sha256sum -c - && bash DP-Installer.sh
 ```
 
 1. Configuration 메뉴에서 DRY_RUN을 0으로 설정합니다.
@@ -76,7 +76,23 @@ curl -fsS -o /dev/null -w '%{http_code}\n' http://HOST_IP:9000/minio/health/read
 
 HTTP 200이 반환되면 서비스에 연결된 것입니다.
 
-## 4. 노트북에 백업 다운로드
+## 4. 고객사 Management IP 변경 후 MinIO 설정
+
+납품 후 KVM 호스트의 Management IP가 변경되면 MinIO를 재설치하지 않고 다음과 같이 설정합니다.
+
+1. 호스트에 고객사 IP를 먼저 설정합니다.
+2. 백업 및 다운로드 작업을 완료하거나 중지합니다.
+3. DP Installer에서 **STEP 14 — Configure MinIO S3 Backup Storage**를 다시 선택합니다.
+4. 기존 MinIO가 감지되면 **Change MinIO IP** 화면에 새 IP를 입력하고 Yes를 선택합니다.
+5. **MinIO IP updated** 메시지가 표시되면 다음 명령으로 변경된 주소를 확인합니다.
+
+```bash
+cat /etc/xdr-minio/connection.txt
+```
+
+DP Web UI의 Backup Storage Endpoint URL과 노트북 mc 접속 주소를 새 IP로 변경합니다. Bucket, 인증 키, 백업 데이터는 그대로 유지됩니다.
+
+## 5. 노트북에 백업 다운로드
 
 [MinIO Client(mc) 다운로드](https://github.com/minio/mc/releases)에서 노트북 OS에 맞는 파일을 설치합니다. 백업이 완료되고 추가 백업이나 삭제가 진행되지 않을 때 전체 Bucket을 새 폴더로 복사합니다.
 
